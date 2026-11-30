@@ -126,12 +126,12 @@ python scripts/evidence_publication.py consume --repo . --consumer packaged
 
 `scripts/run_demo.sh` rejects non-3.12 interpreters. Set `PYTHON` to an
 explicit Python 3.12 executable when the activated environment is not first on
-`PATH`. It also requires GNU `timeout`. `agent-guard` 0.3.9 retains v2
+`PATH`. It also requires GNU `timeout`. `agent-guard` 0.3.10 retains v2
 audit-event path binding and independently bounds context scans, including
 custom context-policy regular expressions. It also fails closed on
 meaning-changing workflow option overrides, hostile Git inspection state,
 unbounded inventory or transform inputs, self-authorizing inline suppressions,
-and inconsistent evidence component sections. Version 0.3.9 additionally
+and inconsistent evidence component sections. Since 0.3.9, the guard also
 requires isolated Python module launchers for workflow evidence, binds report
 outputs against link traversal, and rejects duplicate constructed YAML keys.
 As a repository-local defense in depth, the script retains a 12-second external
@@ -277,20 +277,21 @@ in the static bundle directory.
 
 ### Bound Audit Events
 
-`agent-guard` 0.3.9 continues to emit `agent-guard.report_evidence.v2` and
+`agent-guard` 0.3.10 continues to emit `agent-guard.report_evidence.v2` and
 `agent-guard.evidence_pack_manifest.v2`, retaining v2 audit-event path binding
 when the producer receives the same repository-relative event path and the recognized
 `agent-guard.public_agent_policy_audit_event.v1` profile. The manifest records
-canonical JSON SHA-256 binding metadata, not the raw event body. Pass that path
-and profile to both consumers with `--repo-root .`. At 0.3.9, v2 consumers
-verify supplied event content and profile; when given `--repo-root`, they also
-verify the canonical repository-relative event location. Both consumers reject
+only the binding metadata, including a SHA-256 digest. Version 0.3.10 requires
+canonical unpadded base32 for the audit-event digest. Pass the event path
+and profile to both consumers with `--repo-root .`. Both consumers verify
+supplied event content and profile. With `--repo-root`, they also verify the
+canonical repository-relative event location. Both consumers reject
 substitution, wrong profiles, wrong event locations when given `--repo-root`,
 report/manifest mismatches, and missing, extra, or count-mismatched evidence.
 This toolkit does not duplicate guard validation.
 
 The `yui-agent-policy` generic `agent-policy.audit_event.v1.1` JSON schema is
-separate from the profile accepted by `agent-guard` 0.3.9. This demo keeps its
+separate from the profile accepted by `agent-guard` 0.3.10. This demo keeps its
 stricter public-artifact event contract, including raw repository identifier,
 local path, and secret-shaped value checks.
 
