@@ -722,7 +722,7 @@ def test_adoption_recipe_is_copyable_and_public_safe() -> None:
     requirements = (ROOT / "requirements" / "agent-safety-tools.txt").read_text(
         encoding="utf-8"
     )
-    assert "yui-agent-guard==0.3.9" in requirements
+    assert "yui-agent-guard==0.3.10" in requirements
     assert (
         "git diff --exit-code -- .agent-guard/evidence/agent-guard-report.json"
         in ci_workflow
@@ -763,8 +763,8 @@ def test_policy_event_contract_is_pinned_and_adoption_documented() -> None:
     assert "--output .agent-guard/evidence/agent-guard-report.json" not in readme
     assert recipe.index("scripts/policy_event_contract.py") < recipe.index("scripts/policy_admit.py")
     assert (
-        "yui-agent-guard==0.3.9 \\\n"
-        "    --hash=sha256:93c9a53f651f5f09e2ee4f9e0348221eeb8bd9a75c4710e6d56e89e22e226cee"
+        "yui-agent-guard==0.3.10 \\\n"
+        "    --hash=sha256:ed94d9d085086f670020580e163004311fc6d2674cff3c10d1b6a164ddf0e947"
         in requirements
     )
     assert (
@@ -868,7 +868,7 @@ def test_demo_documents_platform_timeout_and_publication_boundaries() -> None:
         assert "CPython 3.12 on GitHub-hosted Ubuntu Linux x86_64" in normalized
         assert "GNU `timeout`" in normalized
         assert "12-second external supervisor" in normalized
-        assert "0.3.9 retains v2 audit-event path binding and independently bounds context scans" in normalized
+        assert "0.3.10 retains v2 audit-event path binding and independently bounds context scans" in normalized
         assert "requires isolated Python module launchers for workflow evidence" in normalized
         assert "binds report outputs against link traversal" in normalized
         assert "rejects duplicate constructed YAML keys" in normalized
