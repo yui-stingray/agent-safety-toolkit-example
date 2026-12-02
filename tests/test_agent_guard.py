@@ -72,6 +72,35 @@ def copy_demo_repo(tmp_path: Path) -> Path:
     return repo
 
 
+@pytest.mark.parametrize("option", ["--help", "--unknown-option"])
+def test_update_digests_cli(tmp_path: Path, option: str) -> None:
+    repo = copy_demo_repo(tmp_path)
+    readme = repo / "README.md"
+    readme.write_bytes(readme.read_bytes() + b"\nDigest CLI regression test.\n")
+    policy = repo / CONTEXT_DIGEST_POLICY.relative_to(ROOT)
+    original = policy.read_bytes()
+    command = [sys.executable, "scripts/update_digests.py"]
+
+    result = subprocess.run(
+        [*command, option], cwd=repo, capture_output=True, text=True, timeout=10
+    )
+    if option == "--help":
+        assert result.returncode == 0
+        assert "usage:" in result.stdout
+    else:
+        assert result.returncode != 0
+        assert f"unrecognized arguments: {option}" in result.stderr
+    assert policy.read_bytes() == original
+
+    subprocess.run(command, cwd=repo, check=True, timeout=10)
+    expected = yaml.safe_load(original)
+    for check in expected["checks"]:
+        if check["path"] == "README.md":
+            check["sha256"] = hashlib.sha256(readme.read_bytes()).hexdigest()
+    assert policy.read_bytes() != original
+    assert yaml.safe_load(policy.read_bytes()) == expected
+
+
 def isolated_git_environment() -> dict[str, str]:
     return evidence_publication._isolated_git_environment()
 
